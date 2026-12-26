@@ -7,11 +7,13 @@
 <meta name="description" content="Florian Vanhamme, chercheur au Lepur (Université de Liège), diplômé en architecture du paysage.">
 <style>
 :root{color-scheme:light dark;--fond:#f7f9f8;--texte:#1b2a2b;--doux:#566667;--trait:#c5d0ce;--accent:#1c6158;--eau:#3f7f9c}
-@media (prefers-color-scheme:dark){:root{--fond:#142021;--texte:#e6eceb;--doux:#a3b2b1;--trait:#3a4a4a;--accent:#86cbbd;--eau:#7fb9d3}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=clair]){--fond:#142021;--texte:#e6eceb;--doux:#a3b2b1;--trait:#3a4a4a;--accent:#86cbbd;--eau:#7fb9d3}}
+:root[data-theme=sombre]{color-scheme:dark;--fond:#142021;--texte:#e6eceb;--doux:#a3b2b1;--trait:#3a4a4a;--accent:#86cbbd;--eau:#7fb9d3}
+:root[data-theme=clair]{color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);color:var(--texte);font:1.0625rem/1.6 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 .cadre{max-width:46rem;margin:0 auto;padding-inline:1.25rem}
-header{padding-top:clamp(2.5rem,8vw,5rem)}
+header{position:relative;padding-top:clamp(3.5rem,8vw,5rem)}
 h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:0 0 1rem;text-wrap:balance}
 header p{font-size:1.2rem;line-height:1.5;margin:0;max-width:36rem}
 .coupe{display:block;width:100%;height:auto;margin:2rem 0 0}
@@ -26,10 +28,18 @@ li span{color:var(--doux);font-variant-numeric:tabular-nums}
 small{display:block;font-size:.95rem;line-height:1.45;color:var(--doux);margin-top:.2rem}
 .suite{margin-top:1rem}
 footer{padding-bottom:4rem}
+#theme{position:absolute;top:.6rem;right:1.25rem;min-height:1.75rem;padding:.1rem .75rem;border:1px solid var(--doux);border-radius:1rem;background:none;color:var(--texte);font:inherit;font-size:.875rem;cursor:pointer}
+#theme:hover{border-color:var(--accent);color:var(--accent)}
+#theme:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#theme[hidden]{display:none}
 </style>
+<script>
+try{const t=localStorage.getItem("theme");if(t==="clair"||t==="sombre")document.documentElement.dataset.theme=t}catch(e){}
+</script>
 </head>
 <body>
 <header class="cadre">
+  <button type="button" id="theme" hidden>Mode sombre</button>
   <h1>Florian Vanhamme</h1>
   <p>Je suis chercheur au <a href="https://www.lepur.uliege.be/">Lepur</a>, centre de recherche de l’Université de Liège sur la ville, le territoire et le milieu rural.</p>
 </header>
@@ -74,5 +84,23 @@ footer{padding-bottom:4rem}
   <h2>Contact</h2>
   <p>Je suis basé à Liège. Le plus simple est de m’écrire sur <a href="https://www.linkedin.com/in/florian-vanhamme-3a5496150/">LinkedIn</a>.</p>
 </footer>
+<script>
+{
+  const racine=document.documentElement,bouton=document.getElementById("theme"),systeme=matchMedia("(prefers-color-scheme:dark)");
+  const auto=()=>systeme.matches?"sombre":"clair";
+  const actuel=()=>racine.dataset.theme||auto();
+  const libelle=()=>{bouton.textContent=actuel()==="sombre"?"Mode clair":"Mode sombre"};
+  bouton.addEventListener("click",()=>{
+    const choix=actuel()==="sombre"?"clair":"sombre";
+    // Revenir au réglage de l’appareil rétablit le mode automatique
+    if(choix===auto())delete racine.dataset.theme;else racine.dataset.theme=choix;
+    try{if(racine.dataset.theme)localStorage.setItem("theme",choix);else localStorage.removeItem("theme")}catch(e){}
+    libelle();
+  });
+  systeme.addEventListener("change",libelle);
+  libelle();
+  bouton.hidden=false;
+}
+</script>
 </body>
 </html>
